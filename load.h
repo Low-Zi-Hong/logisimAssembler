@@ -1,0 +1,19 @@
+#pragma once
+#include <iostream>
+#include <fstream>
+#include <string.h>
+#include <vector>
+
+struct file{
+  std::vector<std::string> lines;
+
+  void print() {
+    for (std::string line : lines) {
+      std::cout << line << "\n";
+    }
+  }
+
+};
+
+int loadFile(std::string fileName,file* rawFile);
+int cleanFile(file* rawFile);
