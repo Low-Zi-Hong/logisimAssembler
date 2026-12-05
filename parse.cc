@@ -101,6 +101,7 @@ int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList) 
         Oprand = Opcode.substr(0, Opcode.length() - 1);
       } else {
         std::cerr << "Unknow instruction: " << Opcode << "\n";
+        std::cout << line;
         return 1;
       }
 

@@ -1,53 +1,39 @@
 #include "load.h"
 #include <string>
 
-int loadFile(std::string fileName,file* rawFile) {
-
+int loadFile(std::string fileName, file* rawFile) {
   std::ifstream inFile(fileName);
-  if(!inFile.is_open()) {
-    std::cerr << "Error: cannot open file " << fileName ;
-    return 1; 
+  if (!inFile.is_open()) {
+    std::cerr << "Error: cannot open file " << fileName << "\n";
+    return 1;
   }
 
+  rawFile->lines.clear();
   std::string line;
   while (std::getline(inFile, line)) {
     rawFile->lines.push_back(line);
   }
-
   return 0;
 }
 
-// This will clean up the command line
 int cleanFile(file* rawFile) {
-  for (int i = 0; i < (rawFile->lines).size(); i++) { // for each line
-    std::string *currentLine = &(rawFile->lines)[i];
-    
-    
-    // find the string ";"
-    size_t pos = currentLine->find(';');
+  std::vector<std::string> cleaned;
+  for (std::string& currentLine : rawFile->lines) {
+    // 1. 去掉分号及之后的注释
+    size_t pos = currentLine.find(';');
     if (pos != std::string::npos) {
-        currentLine->erase(currentLine->begin() + pos, currentLine->end());
+      currentLine.erase(pos);
     }
 
-    //clear empty spcae
-    size_t first = currentLine->find_first_not_of(" \t\n\r\f\v");
-    if (first != std::string::npos) {
-      currentLine->erase(0, first);
+    // 2. 去掉首尾空白（若全为空白则直接跳过）
+    size_t first = currentLine.find_first_not_of(" \t\n\r\f\v");
+    if (first == std::string::npos) {
+      continue;
     }
-    size_t end = currentLine->find_last_not_of(" \t\n\r\f\v");
-    if (end != std::string::npos) {
-        currentLine->erase(currentLine->begin() + end +1, currentLine->end());
-    }
-
-
-
-    // remove empty lines
-    if(currentLine->length() <= 0) {
-      (rawFile->lines).erase((rawFile->lines).begin() + i);
-      i--;
-    }
-
+    size_t end = currentLine.find_last_not_of(" \t\n\r\f\v");
+    cleaned.push_back(currentLine.substr(first, end - first + 1));
   }
 
+  rawFile->lines = std::move(cleaned);
   return 0;
 }

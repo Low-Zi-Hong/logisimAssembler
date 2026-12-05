@@ -1,69 +1,37 @@
 NOP
+NOP
 CLR
-CLRK
+LDI R0, 0
 
-LDI R1, 0x0010
-LDI R2, 0x0003
-ADD R3, R1, R2
-SUB R4, R3, R2
-OR  R5, R1, R2
-XOR R6, R5, R2
-NOT R7, R2
-SHL R8, R2, R2
-SHR R9, R8, R2
-ROL R10, R2, R2
-ROR R11, R10, R2
-SAL R12, R2, R2
-SAR R13, R12, R2
-
-STR R1, R3, 0x0070
-LOD R14, 0x0070
-SUB R15, R14, R3
-BEQ alu_pass
-JMP error_halt
-
-alu_pass:
-LDI R1, 0x7080
-LDI R2, 0
-LDI R3, palette
-LDI R4, 1
-LDI R5, 32
-LDI R6, 0
-
-draw_bar:
-ADD R7, R3, R6
-LODR R8, R7
-DRWR R1, R8
-ADD R1, R1, R4
-ADD R2, R2, R4
-ADD R6, R6, R4
-LDI R9, 4
-SUB R10, R6, R9
-BNE skip_reset
-LDI R6, 0
-
-skip_reset:
-SUB R11, R2, R5
-BLT draw_bar
-JMP wait_key
-
-wait_key:
-LDI R10, 0
-READ R8
-SUB R8, R8, R10
-BEQ wait_key
-CLR
-HLT
-
-error_halt:
-LDI R1, 0x8080
+LDI R1, 0x8078
 LDI R2, 0xF800
-DRWR R1, R2
+STR R2, R1, 0x0060
+DRW 0x0060
+
+LDI R3, 0x0065
+LDI R4, 0x07E0
+STRR R4, R3
+LODR R5, R3
+SUB R5, R4, R6
+BNE fail_halt
+
+LDI R1, 0x8080
+LDI R15, after_call
+JMP draw_sub
+
+after_call:
+LDI R1, 0x8088
+LDI R2, 0x001F
+STR R2, R1, 0x0061
+DRW 0x0061
 HLT
 
-.org 0x0080
-palette:
-.word 0xF800
-.word 0x07E0
-.word 0x001F
-.word 0xFFE0
+halt_trap:
+JMP halt_trap
+
+draw_sub:
+DRWR R1, R5
+JMPR R15
+
+fail_halt:
+HLT
