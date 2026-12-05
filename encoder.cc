@@ -13,12 +13,14 @@ int encode(std::vector<Instruction>* InstructionList, std::vector<uint32_t> * ma
 
         switch (inst.format) {
             case OpFormat::NONE :        // 0 参数: NOP, HLT, CLR, CLRK
+                if (inst.code == Opcode::HLT) *currentCode != 0xFFFFFFFF;
                 break;
             case OpFormat::REG3 :        // 3 参数: ADD/SUB/OR/XOR/SHL/SHR/ROL/ROR/SAL/SAR Ra, Rb, Rc
                 *currentCode |= CAST(inst.v_rand[2]) << 8 + 4;
             case OpFormat::REG2 :        // 2 参数: NOT Ra, Rc | LODR Rd, R_addr | DRWR Ra, Rb
-                *currentCode |= CAST(inst.v_rand[1]) << (2 * 8);
-                case OpFormat::REG1 :        // 1 参数: READ Ra
+                if (inst.code == Opcode::NOT) *currentCode |= CAST(inst.v_rand[1]) << 8 + 4;
+                else *currentCode |= CAST(inst.v_rand[1]) << (2 * 8);
+            case OpFormat::REG1 :        // 1 参数: READ Ra
                 *currentCode |= CAST(inst.v_rand[0]) << (2 * 8) + 4;
                 break;
                 

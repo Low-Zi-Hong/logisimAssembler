@@ -1,88 +1,69 @@
-; ==========================================
-; painter.asm - 四色键盘画笔 (测试汇编器基准文件)
-; 操作：W/A/S/D 移动画笔，空格键(Space)切换颜色，C 键清屏
-; ==========================================
+NOP
+CLR
+CLRK
 
-        NOP
-        NOP
+LDI R1, 0x0010
+LDI R2, 0x0003
+ADD R3, R1, R2
+SUB R4, R3, R2
+OR  R5, R1, R2
+XOR R6, R5, R2
+NOT R7, R2
+SHL R8, R2, R2
+SHR R9, R8, R2
+ROL R10, R2, R2
+ROR R11, R10, R2
+SAL R12, R2, R2
+SAR R13, R12, R2
 
-start:
-        CLR                     ; 清屏
-        CLRK                    ; 清空键盘缓冲区
-        LDI R1, 0x8080          ; R1 = 初始坐标 (Y=128, X=128)
-        LDI R2, 0               ; R2 = 当前调色板索引 (0~3)
-        LDI R3, palette         ; R3 = 调色板数据区首地址 (测试标签作为立即数)
-        LDI R4, 1               ; R4 = 常量 1 (X轴步进)
-        LDI R5, 256             ; R5 = 常量 0x0100 (Y轴步进)
-        LDI R10, 0              ; R10 = 常量 0
+STR R1, R3, 0x0070
+LOD R14, 0x0070
+SUB R15, R14, R3
+BEQ alu_pass
+JMP error_halt
 
-draw_pixel:
-        ADD R3, R2, R6          ; R6 = palette + index
-        LODR R7, R6             ; R7 = RAM[R6] 读取当前颜色
-        DRWR R1, R7             ; 在坐标 R1 处点亮颜色 R7
-        STR R1, R7, 0x0050      ; 把最新坐标和颜色备份到 RAM[0x0050]
+alu_pass:
+LDI R1, 0x7080
+LDI R2, 0
+LDI R3, palette
+LDI R4, 1
+LDI R5, 32
+LDI R6, 0
 
-loop:
-        READ R8                 ; 读取键盘 ASCII 码存入 R8
-        SUB R8, R10, R0         ; 检查 R8 是否为 0
-        BEQ loop                ; 无按键则继续轮询
+draw_bar:
+ADD R7, R3, R6
+LODR R8, R7
+DRWR R1, R8
+ADD R1, R1, R4
+ADD R2, R2, R4
+ADD R6, R6, R4
+LDI R9, 4
+SUB R10, R6, R9
+BNE skip_reset
+LDI R6, 0
 
-        LDI R9, 119             ; 'w' (十进制立即数测试)
-        SUB R8, R9, R0
-        BEQ move_up
+skip_reset:
+SUB R11, R2, R5
+BLT draw_bar
+JMP wait_key
 
-        LDI R9, 115             ; 's'
-        SUB R8, R9, R0
-        BEQ move_down
+wait_key:
+LDI R10, 0
+READ R8
+SUB R8, R8, R10
+BEQ wait_key
+CLR
+HLT
 
-        LDI R9, 97              ; 'a'
-        SUB R8, R9, R0
-        BEQ move_left
+error_halt:
+LDI R1, 0x8080
+LDI R2, 0xF800
+DRWR R1, R2
+HLT
 
-        LDI R9, 100             ; 'd'
-        SUB R8, R9, R0
-        BEQ move_right
-
-        LDI R9, 32              ; ' ' 空格键换色
-        SUB R8, R9, R0
-        BEQ next_color
-
-        LDI R9, 0x63            ; 'c' 清屏 (十六进制立即数测试)
-        SUB R8, R9, R0
-        BNE loop
-        CLR
-        JMP draw_pixel
-
-move_up:
-        SUB R1, R5, R1          ; Y = Y - 1
-        JMP draw_pixel
-
-move_down:
-        ADD R1, R5, R1          ; Y = Y + 1
-        JMP draw_pixel
-
-move_left:
-        SUB R1, R4, R1          ; X = X - 1
-        JMP draw_pixel
-
-move_right:
-        ADD R1, R4, R1          ; X = X + 1
-        JMP draw_pixel
-
-next_color:
-        ADD R2, R4, R2          ; 颜色索引 + 1
-        LDI R9, 4
-        SUB R2, R9, R0          ; 满 4 则归零循环
-        BNE draw_pixel
-        LDI R2, 0
-        JMP draw_pixel
-
-; ==========================================
-; 数据区：4 种 RGB565 颜色调色板
-; ==========================================
-        .org 0x0040
+.org 0x0080
 palette:
-        .word 0x07E0            ; 0: 亮绿
-        .word 0x07FF            ; 1: 亮青
-        .word 0xFFE0            ; 2: 亮黄
-        .word 0xF800            ; 3: 亮红
+.word 0xF800
+.word 0x07E0
+.word 0x001F
+.word 0xFFE0
