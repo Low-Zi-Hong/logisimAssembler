@@ -1,17 +1,19 @@
 #include "load.h"
 #include <string>
 
-int loadFile(std::string fileName, file* rawFile) {
-  std::ifstream inFile(fileName);
-  if (!inFile.is_open()) {
-    std::cerr << "Error: cannot open file " << fileName << "\n";
-    return 1;
-  }
-
+int loadFile(std::vector<std::string> fileName, file* rawFile) {
   rawFile->lines.clear();
-  std::string line;
-  while (std::getline(inFile, line)) {
-    rawFile->lines.push_back(line);
+  for (auto file : fileName) {
+    std::ifstream inFile(file);
+    if (!inFile.is_open()) {
+      std::cerr << "Error: cannot open file " << file << "\n";
+      return 1;
+    }
+
+    std::string line;
+    while (std::getline(inFile, line)) {
+      rawFile->lines.push_back(line);
+    }
   }
   return 0;
 }

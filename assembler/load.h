@@ -15,5 +15,5 @@ struct file{
 
 };
 
-int loadFile(std::string fileName,file* rawFile);
+int loadFile(std::vector<std::string> fileName,file* rawFile);
 int cleanFile(file* rawFile);

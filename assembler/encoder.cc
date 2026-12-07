@@ -10,9 +10,9 @@ uint32_t castOperand(const std::string& s, const Instruction& inst) {
     }
 }
 
-int encode(std::vector<Instruction>* InstructionList, std::vector<uint32_t> * machineCode){
+int encode(std::vector<Instruction>* InstructionList, std::vector<uint32_t> * machineCode, int totalPC){
     
-    int lastPC = InstructionList->at(InstructionList->size() - 1).address;
+    int lastPC = totalPC;
     machineCode->assign(lastPC + 1, 0);
 
     for (Instruction inst : *InstructionList){

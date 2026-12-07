@@ -1,7 +1,11 @@
 NOP
 NOP
+start:
 CLR
 LDI R0, 0
+
+MAIN:
+jmp start
 
 LDI R1, 0x8078
 LDI R2, 0xF800

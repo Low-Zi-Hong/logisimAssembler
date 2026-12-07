@@ -64,7 +64,7 @@ struct Instruction {
 
   std::vector<std::string> v_rand;
 
-  unsigned int address;
+  int address;
 
   void print() {
     std::cout << std::hex << address << " : " <<  static_cast<int>(code) << std::dec << " ";
@@ -77,38 +77,37 @@ struct Instruction {
 
 // ISA -> Instruction Set Architecture
 const std::unordered_map<std::string, Instruction> ISA_TABLE = {
-    {"NOP",   {Opcode::NOP,      OpFormat::NONE,       0, {}}},
-    {"HLT",   {Opcode::HLT,      OpFormat::NONE,       0, {}}},
-    {"CLR",   {Opcode::CLR,      OpFormat::NONE,       0, {}}},
-    {"CLRK",  {Opcode::CLRK,     OpFormat::NONE,       0, {}}},
-    {"READ",  {Opcode::READ,     OpFormat::REG1,       1, {}}},
-    {"NOT",   {Opcode::NOT,      OpFormat::REG2,       2, {}}},
-    {"LODR",  {Opcode::LODR,     OpFormat::REG2,       2, {}}},
-    {"STRR",  {Opcode::STRR,     OpFormat::REG2,       2, {}}},
-    {"DRWR",  {Opcode::DRWR,     OpFormat::REG2,       2, {}}},
-    {"ADD",   {Opcode::ADD,      OpFormat::REG3,       3, {}}},
-    {"SUB",   {Opcode::SUB,      OpFormat::REG3,       3, {}}},
-    {"OR",    {Opcode::OR,       OpFormat::REG3,       3, {}}},
-    {"XOR",   {Opcode::XOR,      OpFormat::REG3,       3, {}}},
-    {"SHL",   {Opcode::SHL,      OpFormat::REG3,       3, {}}},
-    {"SHR",   {Opcode::SHR,      OpFormat::REG3,       3, {}}},
-    {"ROL",   {Opcode::ROL,      OpFormat::REG3,       3, {}}},
-    {"ROR",   {Opcode::ROR,      OpFormat::REG3,       3, {}}},
-    {"SAL",   {Opcode::SAL,      OpFormat::REG3,       3, {}}},
-    {"SAR",   {Opcode::SAR,      OpFormat::REG3,       3, {}}},
-    {"JMP",   {Opcode::JMP,      OpFormat::IMM16,      1, {}}},
-    {"BEQ",   {Opcode::BEQ,      OpFormat::IMM16,      1, {}}},
-    {"BNE",   {Opcode::BNE,      OpFormat::IMM16,      1, {}}},
-    {"BLT",   {Opcode::BLT,      OpFormat::IMM16,      1, {}}},
-    {"JMPR",  {Opcode::JMPR,     OpFormat::REG1,       1, {}}},
-
-    {"DRW",   {Opcode::DRW,      OpFormat::IMM16,      1, {}}},
-    {"LDI",   {Opcode::LDI,      OpFormat::REG_IMM16,  2, {}}},
-    {"LOD",   {Opcode::LOD,      OpFormat::REG_IMM16,  2, {}}},
-    {"STR",   {Opcode::STR,      OpFormat::REG2_IMM16, 3, {}}},
-    {".ORG",  {Opcode::DIR_ORG,  OpFormat::DIRECTIVE,  1, {}}},
-    {".WORD", {Opcode::DIR_WORD, OpFormat::DIRECTIVE,  1, {}}},
-    {"LABEL", {Opcode::LABEL,    OpFormat::LABEL,      1, {}}}
+    {"NOP",   {Opcode::NOP,      OpFormat::NONE,       0, {}, -1}},
+    {"HLT",   {Opcode::HLT,      OpFormat::NONE,       0, {}, -1}},
+    {"CLR",   {Opcode::CLR,      OpFormat::NONE,       0, {}, -1}},
+    {"CLRK",  {Opcode::CLRK,     OpFormat::NONE,       0, {}, -1}},
+    {"READ",  {Opcode::READ,     OpFormat::REG1,       1, {}, -1}},
+    {"NOT",   {Opcode::NOT,      OpFormat::REG2,       2, {}, -1}},
+    {"LODR",  {Opcode::LODR,     OpFormat::REG2,       2, {}, -1}},
+    {"STRR",  {Opcode::STRR,     OpFormat::REG2,       2, {}, -1}},
+    {"DRWR",  {Opcode::DRWR,     OpFormat::REG2,       2, {}, -1}},
+    {"ADD",   {Opcode::ADD,      OpFormat::REG3,       3, {}, -1}},
+    {"SUB",   {Opcode::SUB,      OpFormat::REG3,       3, {}, -1}},
+    {"OR",    {Opcode::OR,       OpFormat::REG3,       3, {}, -1}},
+    {"XOR",   {Opcode::XOR,      OpFormat::REG3,       3, {}, -1}},
+    {"SHL",   {Opcode::SHL,      OpFormat::REG3,       3, {}, -1}},
+    {"SHR",   {Opcode::SHR,      OpFormat::REG3,       3, {}, -1}},
+    {"ROL",   {Opcode::ROL,      OpFormat::REG3,       3, {}, -1}},
+    {"ROR",   {Opcode::ROR,      OpFormat::REG3,       3, {}, -1}},
+    {"SAL",   {Opcode::SAL,      OpFormat::REG3,       3, {}, -1}},
+    {"SAR",   {Opcode::SAR,      OpFormat::REG3,       3, {}, -1}},
+    {"JMP",   {Opcode::JMP,      OpFormat::IMM16,      1, {}, -1}},
+    {"BEQ",   {Opcode::BEQ,      OpFormat::IMM16,      1, {}, -1}},
+    {"BNE",   {Opcode::BNE,      OpFormat::IMM16,      1, {}, -1}},
+    {"BLT",   {Opcode::BLT,      OpFormat::IMM16,      1, {}, -1}},
+    {"JMPR",  {Opcode::JMPR,     OpFormat::REG1,       1, {}, -1}},
+    {"DRW",   {Opcode::DRW,      OpFormat::IMM16,      1, {}, -1}},
+    {"LDI",   {Opcode::LDI,      OpFormat::REG_IMM16,  2, {}, -1}},
+    {"LOD",   {Opcode::LOD,      OpFormat::REG_IMM16,  2, {}, -1}},
+    {"STR",   {Opcode::STR,      OpFormat::REG2_IMM16, 3, {}, -1}},
+    {".ORG",  {Opcode::DIR_ORG,  OpFormat::DIRECTIVE,  1, {}, -1}},
+    {".WORD", {Opcode::DIR_WORD, OpFormat::DIRECTIVE,  1, {}, -1}},
+    {"LABEL", {Opcode::LABEL,    OpFormat::LABEL,      1, {}, -1}}
 };
 
 enum class Register : uint8_t {
@@ -143,5 +142,5 @@ const std::unordered_map<std::string, Register> REG_TABLE = {
 
 
 
-int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList);
-int extractOprand(std::vector<Instruction> * InstructionList);
+int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList, int *);
+int extractOprand(std::vector<Instruction> * InstructionList, int *);

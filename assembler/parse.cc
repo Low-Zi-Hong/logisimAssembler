@@ -12,28 +12,56 @@ void cleanString(std::string* str) {
     }
 }
 
-int extractOprand(std::vector<Instruction> * InstructionList) {
+int extractOprand(std::vector<Instruction> * InstructionList, int * totalPC) {
   std::unordered_map<std::string, int> labelMap; 
 
-  unsigned int pc = 0;
+  // Check main function:
+  bool hasMain = false;
+    for (const auto& inst : *InstructionList) {
+      if (inst.code == Opcode::LABEL) {
+        std::string lbl = inst.v_rand[0];
+        std::transform(lbl.begin(), lbl.end(), lbl.begin(), ::toupper);
+        if (lbl == "MAIN") {
+          hasMain = true;
+          break;
+        }
+      }
+    }
+    
+  Instruction nop = ISA_TABLE.at("NOP");
+  nop.address = 0;
+  InstructionList->push_back(nop);
+  nop.address = 1;
+  InstructionList->push_back(nop);
+  int pc = 0;
+  pc += 2;
+  if (hasMain) {
+    Instruction boot = ISA_TABLE.at("JMP");
+    boot.address = pc++;
+    boot.v_rand.push_back("MAIN");
+    InstructionList->push_back(boot);    
+  }
+
+
   for (int i = 0; i < InstructionList->size(); i++) {
     Instruction inst = InstructionList->at(i);
-
-    if (inst.code == Opcode::LABEL) {
-      std::string label = inst.v_rand[0];
-      std::transform(label.begin(), label.end(), label.begin(), ::toupper);
-      labelMap.insert({label, pc});
-      InstructionList->erase(InstructionList->begin() + i);
-      i--;
-    }
-    else {
-      if (inst.code == Opcode::DIR_ORG) {
-          pc = std::stoi(inst.v_rand[0], nullptr, 0);
-          InstructionList->erase(InstructionList->begin() + i);
-          i--;
-      } else {
-          InstructionList->at(i).address = pc;
-          pc++;
+    if (inst.address < 0) {
+      if (inst.code == Opcode::LABEL) {
+        std::string label = inst.v_rand[0];
+        std::transform(label.begin(), label.end(), label.begin(), ::toupper);
+        labelMap.insert({label, pc});
+        InstructionList->erase(InstructionList->begin() + i);
+        i--;
+      }
+      else {
+        if (inst.code == Opcode::DIR_ORG) {
+            pc = std::stoi(inst.v_rand[0], nullptr, 0);
+            InstructionList->erase(InstructionList->begin() + i);
+            i--;
+        } else {
+            InstructionList->at(i).address = pc;
+            pc++;
+        }
       }
     }
   }
@@ -64,13 +92,13 @@ int extractOprand(std::vector<Instruction> * InstructionList) {
 
     }
   }
-
+  *totalPC = pc;
   return 0;
 }
 
 
 // parse raw vector of string to opcode and oprand
-int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList) {
+int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList, int * pc) {
 
   std::vector<std::string>* lines = &(rawFile->lines);
 
@@ -128,7 +156,7 @@ int parseInstruction(file* rawFile, std::vector<Instruction> * InstructionList) 
     InstructionList->push_back(inst);
     }
 
-  extractOprand(InstructionList);
+  extractOprand(InstructionList, pc);
 
 
   return 0;
