@@ -138,6 +138,30 @@ Result parseExpr(std::vector<Token> * tokens, int start, int end)
         return Result{node, false};
     }
 
+    // if it is a array
+    if (end - start >= 4 && first == tokenFormat::t_identifier &&
+        peak(start + 1).type == tokenFormat::t_lbracket && peak(end - 1).type == tokenFormat::t_rbracket) {
+        
+        int d = 0;
+        bool wholeMatch = true;
+        for (int k = start + 1; k < end; k++) {
+            if (peak(k).type == tokenFormat::t_lbracket) d++;
+            else if (peak(k).type == tokenFormat::t_rbracket) d--;
+            if (d == 0 && k < end - 1) { wholeMatch = false; break; }
+        }
+
+        if (wholeMatch) {
+            Result idxRst = parseExpr(tokens, start + 2, end - 1);
+            TEST_RES(idxRst);
+
+            node.type = NodeType::Variable;
+            node.name = peak(start).str;
+            node.fromFile = peak(start).file;
+            node.children.push_back(idxRst.node);
+            return Result{node, false};
+        }
+    }
+
     // if none of above match then return error
     std::cerr << peak(start).file << ":" << peak(start).line << ": error: " << "Syntax error in expression at line " << peak(start).line << "\n";
     return Result{node, true};
@@ -268,6 +292,7 @@ Result parseIf(std::vector<Token> * tokens, int start, int end, int* t){
 
 // parse chuck of token which delclear a var
 Result parseVarDeclr(std::vector<Token> * tokens, int start, int end) {
+    int t = start;
     // main node
     ASTNode node;
     node.type = NodeType::VarDecl;
@@ -292,7 +317,8 @@ Result parseVarDeclr(std::vector<Token> * tokens, int start, int end) {
         std::cerr << peak(start).file << ":" << peak(start).line << ": error: " << "cannot determine identifier of variable declearation which identifier:" << peak(start + 1).str << " at line" << peak(start).line << " do not support in this version of c.\n";
         return Result{node, 1};
     }
-    
+
+
     // check assignment
     if (third == tokenFormat::t_semi){
         // no assignment occur
@@ -305,6 +331,89 @@ Result parseVarDeclr(std::vector<Token> * tokens, int start, int end) {
 
         node.children.push_back(exprRest.node);
         return Result{node, 0};
+    }
+    // check if is an array
+    else if ( third == tokenFormat::t_lbracket) {
+        t += 3;
+        int idxStart = t;
+        int bracketDepth = 1;
+        while (t < end && bracketDepth > 0) {
+            if (peak(t).type == tokenFormat::t_lbracket) bracketDepth++;
+            else if (peak(t).type == tokenFormat::t_rbracket) bracketDepth--;
+            if (bracketDepth > 0) t++;
+        }
+        if (bracketDepth != 0) {
+            std::cerr << peak(t-1).file << ":" << peak(t-1).line << ": error: unclosed '['\n";
+            return {ASTNode{}, true};
+        }
+        int idxEnd = t; // stop at ']'
+
+        // check if the length of array is a number
+        if (idxEnd - idxStart != 1 || peak(idxStart).type != tokenFormat::t_number || peak(idxStart).value <= 0) {
+            std::cerr << peak(start).file << ":" << peak(start).line << ": error: array size must be a positive integer\n";
+            return {ASTNode{}, true};
+        }
+        // put the value[length] to the node
+        int arraySize = peak(idxStart).value; 
+        node.value = peak(idxStart).value;
+        
+        // if no assignment occure
+        if (t + 1 == end) {
+            return Result{node, false};
+        }
+
+        // if asignment happen which means '=' is found
+        // assignment of array need {}
+        if (t + 1 >= end || peak(t + 1).type != tokenFormat::t_assign ||
+            t + 2 >= end || peak(t + 2).type != tokenFormat::t_lbrace ||
+            peak(end - 1).type != tokenFormat::t_rbrace) {
+            std::cerr << peak(t).file << ":" << peak(t).line << ": error: expected ';' or '= { ... }' after ']'\n";
+            return {ASTNode{}, true};
+        }
+        
+        int listStart = t + 3; // token after '{'
+        int listEnd = end - 1; // the pos of '}'
+
+        if (listStart >= listEnd) {
+            std::cerr << peak(t + 2).file << ":" << peak(t + 2).line << ": error: empty array initializer\n";
+            return {ASTNode{}, true};
+        }
+
+        // slice according to comma ','
+        int itemStart = listStart;
+        int depth = 0;
+        for (int i = listStart; i <= listEnd; i++) {
+            if (i == listEnd || (depth == 0 && peak(i).type == tokenFormat::t_comma)) {
+                Result elem = parseExpr(tokens, itemStart, i);
+                TEST_RES(elem);
+                node.children.push_back(elem.node);
+                itemStart = i + 1;
+            } else if (peak(i).type == tokenFormat::t_lparen || peak(i).type == tokenFormat::t_lbracket) {
+                depth++;
+            } else if (peak(i).type == tokenFormat::t_rparen || peak(i).type == tokenFormat::t_rbracket) {
+                depth--;
+            }
+        }
+
+        // look at element size
+        if ((int)node.children.size() > arraySize) {
+            std::cerr << peak(t + 2).file << ":" << peak(t + 2).line
+                      << ": error: excess elements in array initializer (expected "
+                      << arraySize << ", got " << node.children.size() << ")\n";
+            return {ASTNode{}, true};
+        }
+
+        // if lower than element size then fill 0
+        while ((int)node.children.size() < arraySize) {
+            ASTNode zeroNode;
+            zeroNode.type = NodeType::Number;
+            zeroNode.value = 0;
+            zeroNode.fromFile = peak(start).file;
+            node.children.push_back(zeroNode);
+        }
+
+        return Result{node, false};
+
     }
 
     // find closing of the line
@@ -328,13 +437,15 @@ int parse(std::vector<Token> * tokens, int start, int end, ASTNode* node) {
             // peak the 3rd token
             // if declear int x = 10; the 3rd token is =
             // if fn int x () {} the 3rd token is ()
-            if (t + 2 < tokens->size() && (peak(t + 2).type == tokenFormat::t_assign || peak(t + 2).type == tokenFormat::t_semi)) {
-                // then is a declaration format
+            if (t + 2 < end && (peak(t + 2).type == tokenFormat::t_assign ||
+                    peak(t + 2).type == tokenFormat::t_semi   ||
+                    peak(t + 2).type == tokenFormat::t_lbracket)) {
+                // then is a declaration format for both normal and array
 
                 // find the end of statement which is ;
                 int start = t++;
                 // search for semicolon
-                while (t < tokens->size() && peak(t).type!=tokenFormat::t_semi) {
+                while (t < end && peak(t).type!=tokenFormat::t_semi) {
                     t++;
                 }
                 int end = t;
@@ -344,7 +455,7 @@ int parse(std::vector<Token> * tokens, int start, int end, ASTNode* node) {
                 // push to the children
                 node->children.push_back(rest.node);
             }
-            else if (t + 4 < tokens->size() && peak(t+1).type == tokenFormat::t_identifier && peak(t+2).type == tokenFormat::t_lparen) {
+            else if (t + 4 < end && peak(t+1).type == tokenFormat::t_identifier && peak(t+2).type == tokenFormat::t_lparen) {
                 // then is a fn
 
                 // create node for the function
@@ -467,6 +578,53 @@ int parse(std::vector<Token> * tokens, int start, int end, ASTNode* node) {
                 TEST(rst);
                 Rnode.children.push_back(rst.node);
                 node->children.push_back(Rnode);
+            }
+            // if it is like '[' an array
+            else if (tf == tokenFormat::t_lbracket){
+
+                t+=2;;
+                int idxStart = t;
+                int bracketDepth = 1;
+                while (t < end && bracketDepth > 0) {
+                    if (peak(t).type == tokenFormat::t_lbracket) bracketDepth++;
+                    else if (peak(t).type == tokenFormat::t_rbracket) bracketDepth--;
+                    if (bracketDepth > 0) t++;
+                }
+                if (bracketDepth != 0) {
+                    std::cerr << tk.file << ":" << tk.line << ": error: unclosed '['\n";
+                    return 1;
+                }
+                int idxEnd = t;
+
+                if (t + 1 >= end || peak(t + 1).type != tokenFormat::t_assign) {
+                    std::cerr << peak(t).file << ":" << peak(t).line << ": error: expected '=' after ']'\n";
+                    return 1;
+                }
+                t += 2;
+                int valStart = t;
+
+                // search for ';'
+                while (t < end && peak(t).type != tokenFormat::t_semi) {
+                    t++;
+                }
+                if (t >= end) {
+                    std::cerr << tk.file << ":" << tk.line << ": error: missing ';'\n";
+                    return 1;
+                }
+
+                Result idxRst = parseExpr(tokens, idxStart, idxEnd);
+                TEST(idxRst);
+                Result valRst = parseExpr(tokens, valStart, t);
+                TEST(valRst);
+
+                ASTNode Rnode;
+                Rnode.type = NodeType::Assign;
+                Rnode.name = tk.str;
+                Rnode.fromFile = tk.file;
+                Rnode.children.push_back(idxRst.node);
+                Rnode.children.push_back(valRst.node);
+                node->children.push_back(Rnode);
+
             }
             // if the next token is a '(' which means a function calling
             else if (tf == tokenFormat::t_lparen) {
@@ -597,7 +755,6 @@ int parse(std::vector<Token> * tokens, int start, int end, ASTNode* node) {
             Result rst = parseIf(tokens, start, end, &t);
             TEST(rst);
             node->children.push_back(rst.node);
-        } else if (tk.type == tokenFormat::t_lbracket){
         }else {
             std::cerr << peak(t).file << ":" << peak(t).line << ": error: " << "invalid token: " << peak(t).str << "\n";
             return 1;
@@ -629,7 +786,9 @@ void printAST(const ASTNode& node, int depth)
             }
             break;
         case NodeType::VarDecl:
-            std::cout << "[VarDecl] " << node.name << "\n";
+            std::cout << "[VarDecl] " << node.name;
+            if (node.value > 0) std::cout << "[" << node.value << "]";
+            std::cout << "\n";
             break;
         case NodeType::BinaryOp:
             std::cout << "[BinaryOp] op=" << static_cast<int>(node.op) << "\n";

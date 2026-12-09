@@ -1,40 +1,29 @@
+int global_x = 10;
+
+int add(int a, int b) {
+    return a + b;
+}
+
 int main() {
-    // 1. 测 parseExpr: empty expression（空表达式）
-    //int a = ();
+    int arr[4];
+    int init_arr[3] = {10, 20};
+    int i = 0;
 
-    // 2. 测 parseExpr: syntax error（运算符连写）
-    // int b = 1 + / 2;
+    arr[0] = 5;
+    arr[i + 1] = init_arr[0] + arr[0] * 2;
 
-    // 3. 测 parseVarDeclr: expected ';' or '='（声明漏写等号或分号）
-     // int c 10;
+    while (i < 3) {
+        i++;
+        global_x += arr[0];
+    }
 
-    // 4. 测 parseVarDeclr: expected identifier（变量名非法）
-    // int 123 = 5;
-
-    // 5. 测 parse: missing ';'（行尾漏分号撞到 '}'）
-    // int d = 42
-
-    if (x+2 < 100) {
-        x = 10;
+    if (arr[1] == 20) {
+        init_arr[2] = 99;
+    } else if (arr[1] > 20) {
+        init_arr[2] = 1;
     } else {
-        x = 1;
+        init_arr[2] = 0;
     }
-
-    if (a) {
-        a = a + 1;
-        b++;
-    } else if (aaa) {
-        asdasd();
-    }
-
-    a++;
-    a+=o;
 
     return 0;
 }
-
-// 6. 测 parse: invalid parameter（函数参数格式不对）
-// void bad_param(int) {}
-
-// 7. 测 parse: expected '{'（函数头后面漏大括号）
-// void no_brace() return;
