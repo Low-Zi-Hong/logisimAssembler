@@ -39,6 +39,12 @@ enum class tokenFormat {
     t_gte,      // >=
     t_orcmp,    // ||
     t_andcmp,   // &&
+    t_addassign,// +=
+    t_subassign,// -=
+    t_mulassign,// *=
+    t_divassign,// /=
+    t_inc,      // ++
+    t_dec,      // --
 
     // Delimiter
     t_semi,     // ;
@@ -61,6 +67,7 @@ struct Token {
 
     size_t line;
     size_t col;  // 原来写的 row，改成 col（列号）更不易和 line 混淆
+    std::string file;
 };
 
 // 固定字符串到 Token 类型的映射表（关键字 + 运算符 + 分隔符）
@@ -93,6 +100,12 @@ const std::unordered_map<std::string, tokenFormat> TOKEN_TABLE = {
     {">=", tokenFormat::t_gte},
     {"||", tokenFormat::t_orcmp},
     {"&&", tokenFormat::t_andcmp},
+    {"+=", tokenFormat::t_addassign},
+    {"-=", tokenFormat::t_subassign},
+    {"*=", tokenFormat::t_mulassign},
+    {"/=", tokenFormat::t_divassign},
+    {"++", tokenFormat::t_inc},
+    {"--", tokenFormat::t_dec},
 
     // Delimiters
     {";", tokenFormat::t_semi},

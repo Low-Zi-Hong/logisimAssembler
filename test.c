@@ -1,30 +1,40 @@
-// Tiny-C 词法分析器全功能压力测试 (test.c)
-void DRAW_DOT(int yx, int color) {
-    int base_addr = 0x8000;
-    int target = base_addr | yx;
-    return;
-}
-
 int main() {
-    // 1. 十六进制与十进制数字、带数字下划线的变量名
-    int pos_x1 = 0x80;
-    int pos_y2 = 128;
-    int color = 0x07E0;
+    // 1. 测 parseExpr: empty expression（空表达式）
+    //int a = ();
 
-    // 2. 紧贴无空格的算术与位运算 (+, -, *, /, <<, >>, &, |, ^, ~)
-    int yx = (pos_y2<<8)|pos_x1;
-    int mask = ~0x00FF ^ (1 + 2 * 3 - 4 / 2);
+    // 2. 测 parseExpr: syntax error（运算符连写）
+    // int b = 1 + / 2;
 
-    // 3. 所有双字符比较与逻辑运算符 (==, !=, <=, >=, &&, ||)
-    if (pos_x1 == 0x80 && pos_y2 != 0 || mask <= 100) {
-        while (pos_x1 >= 0 && pos_y2 < 255) {
-            pos_x1 = pos_x1 - 1;
-            DRAW_DOT(yx, color);
-        }
+    // 3. 测 parseVarDeclr: expected ';' or '='（声明漏写等号或分号）
+     // int c 10;
+
+    // 4. 测 parseVarDeclr: expected identifier（变量名非法）
+    // int 123 = 5;
+
+    // 5. 测 parse: missing ';'（行尾漏分号撞到 '}'）
+    // int d = 42
+
+    if (x+2 < 100) {
+        x = 10;
     } else {
-        int arr[4];
-        arr[0] = yx & mask;
+        x = 1;
     }
+
+    if (a) {
+        a = a + 1;
+        b++;
+    } else if (aaa) {
+        asdasd();
+    }
+
+    a++;
+    a+=o;
 
     return 0;
 }
+
+// 6. 测 parse: invalid parameter（函数参数格式不对）
+// void bad_param(int) {}
+
+// 7. 测 parse: expected '{'（函数头后面漏大括号）
+// void no_brace() return;

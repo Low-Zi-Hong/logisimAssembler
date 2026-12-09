@@ -6,6 +6,7 @@
 
 struct file{
   std::vector<std::string> lines;
+  std::vector<std::string> fileName;
 
   void print() {
     for (std::string line : lines) {

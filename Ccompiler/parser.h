@@ -12,6 +12,7 @@ enum class NodeType {
     Assign,     // 赋值语句
     If,         // 条件分支
     While,      // 循环语句
+    Else,
     Return,     // 返回语句
     Call,       // 函数调用
     BinaryOp,   // 双目运算 a + b
@@ -30,6 +31,9 @@ struct ASTNode {
     // 统一用 vector 存所有子节点，按约定下标取用即可
     std::vector<ASTNode> params;
     std::vector<ASTNode> children;
+
+    // debug purpose
+    std::string fromFile;
 };
 
 struct Result {

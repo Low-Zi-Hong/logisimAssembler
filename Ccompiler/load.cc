@@ -13,6 +13,7 @@ int loadFile(std::vector<std::string> fileName, file* rawFile) {
     std::string line;
     while (std::getline(inFile, line)) {
       rawFile->lines.push_back(line);
+      rawFile->fileName.push_back(file);
     }
   }
   return 0;
