@@ -28,11 +28,11 @@ int searchToken(std::string str,std::vector<Token> * token, int line, int col, b
 int lex(file* files, std::vector<Token> * token) {
     std::vector<std::string>& lines = files->lines;
 
-    bool isValue = false;
     //for (auto& str : lines) {
-    for (int s = 0; s < lines.size(); s++){
+        for (int s = 0; s < lines.size(); s++){
         auto& str = lines[s];
         int ptr = -1;
+        bool isValue = false;   
         for (int i = 0; i < str.size(); i++) {
             char c = str[i];
             // skip space and tab
@@ -128,7 +128,7 @@ int lex(file* files, std::vector<Token> * token) {
                     isValue = false;
                     break;
 
-                case 42:
+                case 42:    
                 case 47:
                  if(ptr >= 0 && ptr != std::string::npos) {
                         TEST(searchToken(str.substr(ptr, i-ptr), token, s+1, i, isValue, files->fileName[s]));
@@ -143,6 +143,9 @@ int lex(file* files, std::vector<Token> * token) {
                     isValue = false;
                     break;   
             }
+        }
+        if (ptr >= 0) {
+            TEST(searchToken(str.substr(ptr), token, s + 1, str.size(), isValue, files->fileName[s]));
         }
     }
 
