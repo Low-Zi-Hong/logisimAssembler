@@ -35,3 +35,24 @@ int cleanFile(file* rawFile){
   rawFile->lines = std::move(cleaned);
   return 0;
 };
+
+bool saveAsmToFile(const std::string& outPath, const std::vector<std::string>& asmLines) {
+    std::ofstream outFile(outPath);
+    if (!outFile.is_open()) {
+        std::cerr << "Error: Cannot open output file '" << outPath << "'\n";
+        return false;
+    }
+
+    for (const auto& line : asmLines) {
+        if (line.empty()) continue;
+        // 标签顶格写，普通指令缩进 4 格，方便阅读和排查行号
+        if (line.back() == ':') {
+            outFile << line << "\n";
+        } else {
+            outFile << "    " << line << "\n";
+        }
+    }
+
+    outFile.close();
+    return true;
+}

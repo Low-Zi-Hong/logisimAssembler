@@ -5,12 +5,13 @@
 #include "load.h"
 #include "lexer.h"
 #include "parser.h"
+#include "codegen.h"
 
 #define TEST(x) if (x) {std::cerr<< "program terminated due to error"; return 1;}
 #define DEBUG
 
 // compile
-//  g++ -std=c++11 -static Ccompiler/main.cc Ccompiler/lexer.cc Ccompiler/load.cc Ccompiler/parser.cc -o compiler.exe 
+//  g++ -std=c++11 -static Ccompiler/main.cc Ccompiler/lexer.cc Ccompiler/load.cc Ccompiler/parser.cc Ccompiler/codegen.cc -o compiler.exe 
 // ./compiler.exe test.c
 
 int main(int argc, char *argv[]) {
@@ -50,6 +51,12 @@ int main(int argc, char *argv[]) {
     // symbol table
 
     // codegen
+    std::vector<std::string> output;
+    CodeGen code;
+    code.generate(program, output);
+
+    saveAsmToFile("output.asm",output);
+
     std::cout << "Program exit withou error :D";
     return 0;
 

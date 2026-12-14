@@ -18,3 +18,4 @@ struct file{
 
 int loadFile(std::vector<std::string> fileName,file* rawFile);
 int cleanFile(file* rawFile);
+bool saveAsmToFile(const std::string& outPath, const std::vector<std::string>& asmLines) ;

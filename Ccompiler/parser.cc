@@ -162,6 +162,44 @@ Result parseExpr(std::vector<Token> * tokens, int start, int end)
         }
     }
 
+    // if it is a function call: func(...)
+    if (end - start >= 3 && first == tokenFormat::t_identifier &&
+        peak(start + 1).type == tokenFormat::t_lparen && peak(end - 1).type == tokenFormat::t_rparen) {
+
+        int d = 0;
+        bool wholeMatch = true;
+        for (int k = start + 1; k < end; k++) {
+            tokenFormat tk = peak(k).type;
+            if (tk == tokenFormat::t_lparen || tk == tokenFormat::t_lbracket) d++;
+            else if (tk == tokenFormat::t_rparen || tk == tokenFormat::t_rbracket) d--;
+            if (d == 0 && k < end - 1) { wholeMatch = false; break; }
+        }
+
+        if (wholeMatch) {
+            node.type = NodeType::Call;
+            node.name = peak(start).str;
+            node.fromFile = peak(start).file;
+
+            if (end - start > 3) {
+                int argStart = start + 2;
+                int argDepth = 0;
+                for (int k = start + 2; k <= end - 1; k++) {
+                    tokenFormat tk = peak(k).type;
+                    if (tk == tokenFormat::t_lparen || tk == tokenFormat::t_lbracket) argDepth++;
+                    else if (tk == tokenFormat::t_rparen || tk == tokenFormat::t_rbracket) argDepth--;
+
+                    if ((argDepth == 0 && tk == tokenFormat::t_comma) || k == end - 1) {
+                        Result argRst = parseExpr(tokens, argStart, k);
+                        TEST_RES(argRst);
+                        node.children.push_back(argRst.node);
+                        argStart = k + 1;
+                    }
+                }
+            }
+            return Result{node, false};
+        }
+    }
+
     // if none of above match then return error
     std::cerr << peak(start).file << ":" << peak(start).line << ": error: " << "Syntax error in expression at line " << peak(start).line << "\n";
     return Result{node, true};

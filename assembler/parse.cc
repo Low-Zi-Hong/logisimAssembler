@@ -27,13 +27,13 @@ int extractOprand(std::vector<Instruction> * InstructionList, int * totalPC) {
         }
       }
     }
-    
+    int pc = 0;
+  /*  
   Instruction nop = ISA_TABLE.at("NOP");
   nop.address = 0;
   InstructionList->push_back(nop);
   nop.address = 1;
   InstructionList->push_back(nop);
-  int pc = 0;
   pc += 2;
   if (hasMain) {
     Instruction boot = ISA_TABLE.at("JMP");
@@ -41,7 +41,7 @@ int extractOprand(std::vector<Instruction> * InstructionList, int * totalPC) {
     boot.v_rand.push_back("MAIN");
     InstructionList->push_back(boot);    
   }
-
+  */
 
   for (int i = 0; i < InstructionList->size(); i++) {
     Instruction inst = InstructionList->at(i);
